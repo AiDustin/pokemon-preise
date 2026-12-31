@@ -5,36 +5,51 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pokémon-Preise</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#14161c);--ink:light-dark(#15171c,#f2f3f5);--dim:light-dark(#5b606b,#a4a9b5);--line:light-dark(#dcdfe5,#333743);--top:#d3232f;--soft:light-dark(#f1f3f6,#1f222b)}
+:root{color-scheme:light dark;--bg:light-dark(#eef2fb,#0d1430);--panel:light-dark(#fff,#18214a);--ink:light-dark(#111a3a,#f3f5ff);--dim:light-dark(#566084,#a9b3d9);--line:light-dark(#d3dbef,#2c3768);--blue:#2447b5;--deep:#16307f;--yellow:#ffcb05}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
-header{background:var(--top);color:#fff;padding:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+header{background:var(--blue);color:#fff;padding:16px}
 header>div,main{max-width:1100px;margin:auto}
-h1{margin:0 0 12px;font-size:26px;line-height:1.1}
-main{padding:16px}
-button,input{font:inherit;min-height:44px;border-radius:8px}
-button{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;cursor:pointer}
-:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
-nav,#mode{display:flex;gap:8px}
-#mode{align-items:center;flex-wrap:wrap;margin-bottom:16px}
-#mode button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
-nav button{flex:1;max-width:200px;border-color:#fff8;background:none;color:#fff}
-nav button[aria-pressed=true]{background:#fff;color:#a51520;font-weight:600}
+header>div{max-width:1068px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{margin:0;font-size:28px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+main{padding:16px 16px 48px}
+button,input{font:inherit;min-height:44px;border-radius:12px}
+button{border:0;background:var(--panel);color:var(--ink);padding:0 16px;font-weight:600;cursor:pointer}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+nav,#mode{display:flex;gap:4px;padding:4px;border-radius:16px}
+nav{background:var(--deep);flex:1 0 240px}
+@media(min-width:700px){nav{max-width:340px}}
+nav button{flex:1;background:none;color:#fff}
+nav button[aria-pressed=true]{background:var(--yellow);color:#111a3a}
+#mode{background:var(--panel);max-width:380px;margin-bottom:16px}
+#mode button{flex:1 0 auto;padding:0 8px;background:none;color:var(--dim)}
+#mode button[aria-pressed=true]{background:var(--blue);color:#fff}
 form{display:flex;gap:8px;margin-bottom:12px}
-input{flex:1;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:0 12px}
-ul{list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}
-li{display:flex;flex-direction:column;gap:4px}
-.pic{aspect-ratio:63/88;border-radius:8px;background:var(--soft);display:grid;place-items:center;color:var(--dim);font-size:14px;text-align:center;overflow:hidden}
-.pic img{width:100%;height:100%;object-fit:contain}
-.name{font-weight:600;line-height:1.25}
+input{flex:1;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:0 14px}
+form button,#more{background:var(--yellow);color:#111a3a}
+.fan{display:flex;justify-content:center;padding:32px 0 40px}
+.fan img{width:min(46%,230px);flex:none;border-radius:5%/3.6%;box-shadow:0 12px 28px #0b153866}
+.fan img:first-child{transform:rotate(-10deg) translate(26%,6%)}
+.fan img:nth-child(2){z-index:1}
+.fan img:last-child{transform:rotate(10deg) translate(-26%,6%)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(158px,1fr))}
+li{display:flex;flex-direction:column;gap:4px;background:var(--panel);border-radius:18px;padding:10px}
+.pic{position:relative;aspect-ratio:63/88;margin-bottom:6px}
+.pic img{width:100%;height:100%;object-fit:contain;border-radius:5%/3.6%;filter:drop-shadow(0 4px 8px #0b153840)}
+.none{height:100%;display:grid;place-content:center;gap:12px;justify-items:center;border-radius:5%/3.6%;background:var(--blue);border:6px solid var(--deep);color:#fff;font-size:14px}
+.none::before{content:"";width:64px;height:64px;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle,#fff 0 9px,transparent 10px),linear-gradient(transparent 46%,#fff 46% 54%,transparent 54%)}
+.lang{position:absolute;right:6px;bottom:6px;background:#111a3a;color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;font-weight:600}
+.name{font-weight:700;line-height:1.25}
 .dim{color:var(--dim);font-size:14px;line-height:1.35}
-.price{font-size:20px;font-weight:700;margin-top:auto}
-.qty{display:flex;align-items:center;gap:8px}
-.qty button{width:44px;padding:0}
-#total{font-size:36px;font-weight:700;line-height:1.1}
-#sum{margin-bottom:20px}
-#more{display:block;margin:20px auto}
+.price{font-size:24px;font-weight:800;line-height:1.2;margin-top:auto;padding-top:6px;font-variant-numeric:tabular-nums}
+.qty{display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-weight:700}
+.qty button{width:44px;padding:0;background:var(--bg)}
+.qty button:only-child{width:100%;background:var(--blue);color:#fff}
+#sum{background:var(--blue);color:#fff;border-radius:22px;padding:22px 20px;margin-bottom:16px}
+#sum .dim{color:#dbe4ff}
+#total{font-size:clamp(38px,12vw,60px);font-weight:800;line-height:1.1;letter-spacing:-.02em;color:var(--yellow);font-variant-numeric:tabular-nums;margin:4px 0 8px}
+#more{display:block;margin:24px auto}
 </style>
 </head>
 <body>
@@ -47,6 +62,7 @@ li{display:flex;flex-direction:column;gap:4px}
 <section id="search">
 <form id="form"><input id="q" type="search" aria-label="Kartenname" placeholder="Kartenname, z. B. Glurak" required minlength="2"><button>Suchen</button></form>
 <p id="msg" class="dim" role="status">Suche nach dem deutschen Kartennamen.</p>
+<div id="start" class="fan" aria-hidden="true"><img alt="" src="https://assets.tcgdex.net/de/sv/sv03.5/173/low.webp"><img alt="" src="https://assets.tcgdex.net/de/sv/sv03.5/199/low.webp"><img alt="" src="https://assets.tcgdex.net/de/sv/sv03.5/205/low.webp"></div>
 <ul id="results"></ul>
 <button id="more" hidden>Mehr laden</button>
 </section>
@@ -57,6 +73,7 @@ li{display:flex;flex-direction:column;gap:4px}
 </main>
 <script>
 const API = 'https://api.tcgdex.net/v2/de/cards';
+const API_EN = 'https://api.tcgdex.net/v2/en/cards';
 const PAGE = 20;
 // Vorläufige Schätzung, kein echter Marktpreis: PSA 10 = ungegradeter Preis × 5,5
 const PSA10_FACTOR = 5.5;
@@ -76,7 +93,13 @@ async function getJson(url) {
 }
 
 async function loadCard(id) {
-  if (!cards.has(id)) cards.set(id, await getJson(API + '/' + encodeURIComponent(id)));
+  if (!cards.has(id)) {
+    const card = await getJson(API + '/' + encodeURIComponent(id));
+    if (!card.image) { // ersatzweise das Bild der englischen Karte
+      card.imageEn = (await getJson(API_EN + '/' + encodeURIComponent(id)).catch(() => null))?.image;
+    }
+    cards.set(id, card);
+  }
   return cards.get(id);
 }
 
@@ -90,7 +113,7 @@ function rawPrice(card) {
 function price(card) {
   const p = rawPrice(card);
   if (!p || mode === 'raw') return p;
-  return {...p, value: p.value * PSA10_FACTOR, source: 'Geschätzt: ' + p.source + ' × 5,5'};
+  return {...p, value: p.value * PSA10_FACTOR, source: 'Geschätzt: ' + p.source + '\u00a0×\u00a05,5'};
 }
 
 function el(tag, cls, text) {
@@ -116,11 +139,7 @@ function qtyControls(card, onChange) {
       return b;
     };
     if (n) box.replaceChildren(btn('−', 'Eine weniger', n - 1), el('span', '', n), btn('+', 'Eine mehr', n + 1));
-    else {
-      const add = btn('Hinzufügen', 'Zur Sammlung hinzufügen', 1);
-      add.style.width = '100%';
-      box.replaceChildren(add);
-    }
+    else box.replaceChildren(btn('Hinzufügen', 'Zur Sammlung hinzufügen', 1));
   };
   draw();
   return box;
@@ -128,13 +147,19 @@ function qtyControls(card, onChange) {
 
 function tile(card, onChange) {
   const li = el('li');
-  const pic = el('div', 'pic', card.image ? null : 'Kein Bild');
-  if (card.image) {
+  const pic = el('div', 'pic');
+  const src = card.image || card.imageEn;
+  if (src) {
     const img = el('img');
-    img.alt = card.name; img.loading = 'lazy'; img.src = card.image + '/low.webp';
-    img.onerror = () => { pic.textContent = 'Kein Bild'; };
+    img.alt = card.name; img.loading = 'lazy'; img.src = src + '/low.webp';
+    img.onerror = () => pic.replaceChildren(el('div', 'none', 'Kein Bild'));
     pic.append(img);
-  }
+    if (!card.image) {
+      const lang = el('span', 'lang', 'EN');
+      lang.title = 'Bild der englischen Karte';
+      pic.append(lang);
+    }
+  } else pic.append(el('div', 'none', 'Kein Bild'));
   const p = price(card);
   li.append(pic, el('div', 'name', card.name), el('div', 'dim', card.set.name + ' · ' + card.localId),
     el('div', 'price', p ? eur(p.value) : '–'),
@@ -164,6 +189,7 @@ async function showMore() {
 $('form').onsubmit = async e => {
   e.preventDefault();
   const no = ++searchNo;
+  $('start').hidden = true;
   hits = []; shown = 0;
   drawResults();
   $('more').hidden = true;
@@ -173,6 +199,7 @@ $('form').onsubmit = async e => {
     if (no !== searchNo) return;
     // Digitale Karten aus TCG Pocket haben keinen Cardmarket-Preis
     hits = list.filter(c => !/^(A\d|B\d|P-)/.test(c.id));
+    hits.sort((a, b) => !a.image - !b.image); // Karten mit deutschem Bild zuerst
     if (hits.length) await showMore();
     else $('msg').textContent = 'Keine Karten gefunden.';
   } catch {
