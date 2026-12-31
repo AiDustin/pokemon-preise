@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pokémon-Preise</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14161c);--ink:light-dark(#15171c,#f2f3f5);--dim:light-dark(#5b606b,#a4a9b5);--line:light-dark(#dcdfe5,#333743);--top:#d3232f;--soft:light-dark(#f1f3f6,#1f222b)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:var(--top);color:#fff;padding:16px}
+header>div,main{max-width:1100px;margin:auto}
+h1{margin:0 0 12px;font-size:26px;line-height:1.1}
+main{padding:16px}
+button,input{font:inherit;min-height:44px;border-radius:8px}
+button{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;cursor:pointer}
+:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+nav,#mode{display:flex;gap:8px}
+#mode{align-items:center;flex-wrap:wrap;margin-bottom:16px}
+#mode button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+nav button{flex:1;max-width:200px;border-color:#fff8;background:none;color:#fff}
+nav button[aria-pressed=true]{background:#fff;color:#a51520;font-weight:600}
+form{display:flex;gap:8px;margin-bottom:12px}
+input{flex:1;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:0 12px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}
+li{display:flex;flex-direction:column;gap:4px}
+.pic{aspect-ratio:63/88;border-radius:8px;background:var(--soft);display:grid;place-items:center;color:var(--dim);font-size:14px;text-align:center;overflow:hidden}
+.pic img{width:100%;height:100%;object-fit:contain}
+.name{font-weight:600;line-height:1.25}
+.dim{color:var(--dim);font-size:14px;line-height:1.35}
+.price{font-size:20px;font-weight:700;margin-top:auto}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:44px;padding:0}
+#total{font-size:36px;font-weight:700;line-height:1.1}
+#sum{margin-bottom:20px}
+#more{display:block;margin:20px auto}
+</style>
+</head>
+<body>
+<header><div>
+<h1>Pokémon-Preise</h1>
+<nav><button id="tab-search" aria-pressed="true">Suche</button><button id="tab-coll" aria-pressed="false">Sammlung</button></nav>
+</div></header>
+<main>
+<div id="mode" role="group" aria-label="Angezeigter Preis"><button id="mode-raw">Ungegradet</button><button id="mode-psa10">PSA 10 (geschätzt)</button></div>
+<section id="search">
+<form id="form"><input id="q" type="search" aria-label="Kartenname" placeholder="Kartenname, z. B. Glurak" required minlength="2"><button>Suchen</button></form>
+<p id="msg" class="dim" role="status">Suche nach dem deutschen Kartennamen.</p>
+<ul id="results"></ul>
+<button id="more" hidden>Mehr laden</button>
+</section>
+<section id="coll" hidden>
+<div id="sum"><div id="total-label" class="dim"></div><div id="total"></div><div id="count" class="dim" role="status"></div></div>
+<ul id="owned"></ul>
+</section>
+</main>
+<script>
+const API = 'https://api.tcgdex.net/v2/de/cards';
+const PAGE = 20;
+// Vorläufige Schätzung, kein echter Marktpreis: PSA 10 = ungegradeter Preis × 5,5
+const PSA10_FACTOR = 5.5;
+const $ = id => document.getElementById(id);
+const eur = n => n.toLocaleString('de-DE', {style: 'currency', currency: 'EUR'});
+
+// Sammlung: { Karten-ID: Anzahl }, nur in diesem Browser gespeichert
+let owned = JSON.parse(localStorage.getItem('sammlung') || '{}');
+let mode = localStorage.getItem('preisart') === 'psa10' ? 'psa10' : 'raw';
+const cards = new Map(); // geladene Kartendetails
+let hits = [], shown = 0, searchNo = 0;
+
+async function getJson(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+async function loadCard(id) {
+  if (!cards.has(id)) cards.set(id, await getJson(API + '/' + encodeURIComponent(id)));
+  return cards.get(id);
+}
+
+function rawPrice(card) {
+  const cm = card.pricing?.cardmarket;
+  if (cm?.trend > 0) return {value: cm.trend, source: 'Cardmarket-Trend', updated: cm.updated};
+  if (cm?.['trend-holo'] > 0) return {value: cm['trend-holo'], source: 'Cardmarket-Trend (Holo)', updated: cm.updated};
+  return null;
+}
+
+function price(card) {
+  const p = rawPrice(card);
+  if (!p || mode === 'raw') return p;
+  return {...p, value: p.value * PSA10_FACTOR, source: 'Geschätzt: ' + p.source + ' × 5,5'};
+}
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function setQty(id, n) {
+  if (n > 0) owned[id] = n; else delete owned[id];
+  localStorage.setItem('sammlung', JSON.stringify(owned));
+}
+
+function qtyControls(card, onChange) {
+  const box = el('div', 'qty');
+  const draw = () => {
+    const n = owned[card.id] || 0;
+    const btn = (label, aria, next) => {
+      const b = el('button', '', label);
+      b.setAttribute('aria-label', aria + ': ' + card.name);
+      b.onclick = () => { setQty(card.id, next); draw(); onChange?.(); };
+      return b;
+    };
+    if (n) box.replaceChildren(btn('−', 'Eine weniger', n - 1), el('span', '', n), btn('+', 'Eine mehr', n + 1));
+    else {
+      const add = btn('Hinzufügen', 'Zur Sammlung hinzufügen', 1);
+      add.style.width = '100%';
+      box.replaceChildren(add);
+    }
+  };
+  draw();
+  return box;
+}
+
+function tile(card, onChange) {
+  const li = el('li');
+  const pic = el('div', 'pic', card.image ? null : 'Kein Bild');
+  if (card.image) {
+    const img = el('img');
+    img.alt = card.name; img.loading = 'lazy'; img.src = card.image + '/low.webp';
+    img.onerror = () => { pic.textContent = 'Kein Bild'; };
+    pic.append(img);
+  }
+  const p = price(card);
+  li.append(pic, el('div', 'name', card.name), el('div', 'dim', card.set.name + ' · ' + card.localId),
+    el('div', 'price', p ? eur(p.value) : '–'),
+    el('div', 'dim', p ? p.source + ', ' + new Date(p.updated).toLocaleDateString('de-DE') : 'Kein Preis bei Cardmarket'),
+    qtyControls(card, onChange));
+  return li;
+}
+
+function drawResults() {
+  $('results').replaceChildren(...hits.slice(0, shown).filter(h => cards.has(h.id)).map(h => tile(cards.get(h.id))));
+}
+
+async function showMore() {
+  const no = searchNo;
+  const part = hits.slice(shown, shown + PAGE);
+  $('more').hidden = true;
+  $('msg').textContent = 'Preise werden geladen …';
+  const res = await Promise.allSettled(part.map(h => loadCard(h.id)));
+  if (no !== searchNo) return; // inzwischen wurde neu gesucht
+  shown += part.length;
+  $('results').append(...res.filter(r => r.value).map(r => tile(r.value)));
+  const bad = res.filter(r => !r.value).length;
+  $('msg').textContent = `${shown} von ${hits.length} Karten` + (bad ? `, ${bad} konnten nicht geladen werden` : '');
+  $('more').hidden = shown >= hits.length;
+}
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  const no = ++searchNo;
+  hits = []; shown = 0;
+  drawResults();
+  $('more').hidden = true;
+  $('msg').textContent = 'Suche läuft …';
+  try {
+    const list = await getJson(API + '?name=' + encodeURIComponent($('q').value.trim()));
+    if (no !== searchNo) return;
+    // Digitale Karten aus TCG Pocket haben keinen Cardmarket-Preis
+    hits = list.filter(c => !/^(A\d|B\d|P-)/.test(c.id));
+    if (hits.length) await showMore();
+    else $('msg').textContent = 'Keine Karten gefunden.';
+  } catch {
+    if (no === searchNo) $('msg').textContent = 'Die Suche hat nicht geklappt. Bitte versuche es noch einmal.';
+  }
+};
+$('more').onclick = showMore;
+
+function drawTotal() {
+  let sum = 0, n = 0, missing = 0;
+  for (const [id, qty] of Object.entries(owned)) {
+    const p = cards.has(id) && price(cards.get(id));
+    n += qty;
+    if (p) sum += p.value * qty; else missing += qty;
+  }
+  $('total-label').textContent = mode === 'raw' ? 'Gesamtwert ungegradet' : 'Gesamtwert PSA 10 (geschätzt)';
+  $('total').textContent = eur(sum);
+  $('count').textContent = n ? `${n} ${n === 1 ? 'Karte' : 'Karten'}` + (missing ? `, davon ${missing} ohne Preis und nicht im Gesamtwert` : '') : 'Noch keine Karten. Füge sie über die Suche hinzu.';
+}
+
+async function showCollection() {
+  const ids = Object.keys(owned);
+  $('owned').replaceChildren();
+  $('total').textContent = '…';
+  $('count').textContent = 'Preise werden geladen …';
+  const res = await Promise.allSettled(ids.map(loadCard));
+  const redraw = () => {
+    drawTotal();
+    $('owned').replaceChildren(...Object.keys(owned).filter(id => cards.has(id)).map(id => tile(cards.get(id), redraw)));
+  };
+  redraw();
+  const bad = res.filter(r => r.status === 'rejected').length;
+  if (bad) $('count').textContent += `. ${bad} konnten nicht geladen werden.`;
+}
+
+function show(tab) {
+  for (const t of ['search', 'coll']) {
+    $(t).hidden = t !== tab;
+    $('tab-' + t).setAttribute('aria-pressed', t === tab);
+  }
+  if (tab === 'coll') showCollection(); else drawResults();
+}
+
+function setMode(m) {
+  mode = m;
+  localStorage.setItem('preisart', m);
+  for (const x of ['raw', 'psa10']) $('mode-' + x).setAttribute('aria-pressed', x === m);
+  if ($('coll').hidden) drawResults(); else showCollection();
+}
+$('mode-raw').onclick = () => setMode('raw');
+$('mode-psa10').onclick = () => setMode('psa10');
+setMode(mode);
+
+$('tab-search').onclick = () => show('search');
+$('tab-coll').onclick = () => show('coll');
+</script>
+</body>
+</html>
