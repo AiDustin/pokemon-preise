@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#2447b5"/>
+<circle cx="256" cy="270" r="232" fill="#3d66e0"/>
+<g stroke="#2a1a12" stroke-width="10" stroke-linejoin="round" stroke-linecap="round">
+<!-- Ohren -->
+<path d="M112 250Q50 130 62 34Q160 70 218 160Z" fill="#f7a928"/>
+<path d="M400 250Q462 130 450 34Q352 70 294 160Z" fill="#f7a928"/>
+<path d="M62 34Q58 74 68 112Q96 84 124 66Q92 44 62 34Z" fill="#5a3420"/>
+<path d="M450 34Q454 74 444 112Q416 84 388 66Q420 44 450 34Z" fill="#5a3420"/>
+<!-- Pulli -->
+<path d="M70 530Q84 436 176 418H336Q428 436 442 530Z" fill="#d9d2cc"/>
+<!-- Kopf -->
+<path d="M256 140C370 140 432 214 432 300C432 392 352 446 256 446C160 446 80 392 80 300C80 214 142 140 256 140Z" fill="#ffbf3a"/>
+<!-- Kragen -->
+<path d="M160 430Q256 486 352 430L360 458Q256 520 152 458Z" fill="#b9b0aa"/>
+</g>
+<!-- Schnauze und Bart -->
+<ellipse cx="256" cy="380" rx="92" ry="54" fill="#ffe6b0"/>
+<path d="M176 372Q192 344 256 350Q320 344 336 372Q340 432 256 436Q172 432 176 372ZM206 384Q256 372 306 384Q300 404 256 404Q212 404 206 384Z" fill="#8a5a35" fill-rule="evenodd" opacity=".75"/>
+<g stroke="#2a1a12" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" fill="none">
+<path d="M212 394Q256 384 304 390"/>
+<path d="M238 338Q256 332 274 338Q268 354 256 356Q244 354 238 338Z" fill="#2a1a12"/>
+</g>
+<!-- Augen -->
+<g>
+<ellipse cx="182" cy="292" rx="25" ry="29" fill="#fff"/><ellipse cx="330" cy="292" rx="25" ry="29" fill="#fff"/>
+<circle cx="187" cy="295" r="19" fill="#3f7fc4"/><circle cx="335" cy="295" r="19" fill="#3f7fc4"/>
+<circle cx="187" cy="295" r="11" fill="#15121a"/><circle cx="335" cy="295" r="11" fill="#15121a"/>
+<circle cx="180" cy="286" r="7" fill="#fff"/><circle cx="328" cy="286" r="7" fill="#fff"/>
+</g>
+<!-- Brille -->
+<g stroke="#1b1d2a" stroke-width="11" fill="#fff" fill-opacity=".16" stroke-linecap="round">
+<circle cx="182" cy="292" r="55"/><circle cx="330" cy="292" r="55"/>
+<path d="M237 284Q256 272 275 284" fill="none"/><path d="M127 284L88 270M385 284L424 270" fill="none"/>
+</g>
+<!-- Cap -->
+<g stroke="#0c1024" stroke-width="10" stroke-linejoin="round">
+<path d="M88 236C86 128 160 78 256 78C352 78 420 128 424 226Q256 176 88 236Z" fill="#1d2650"/>
+<path d="M208 206Q330 172 424 214Q478 226 486 258Q400 228 316 230Q240 232 208 206Z" fill="#2b3670"/>
+</g>
+<path d="M256 78Q204 122 196 200" stroke="#0c1024" stroke-width="5" fill="none" opacity=".6"/>
+<path d="M290 102L252 152H280L266 190L312 136H284Z" fill="#ffcb05" stroke="#0c1024" stroke-width="6" stroke-linejoin="round"/>
+</svg>
